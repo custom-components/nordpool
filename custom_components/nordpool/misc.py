@@ -124,9 +124,12 @@ def extract_attrs(data) -> dict:
 
     if len(data):
         data = sorted(data, key=itemgetter("start"))
-        offpeak1 = [i.get("value") for i in data[0:8]]
-        peak = [i.get("value") for i in data[8:20]]
-        offpeak2 = [i.get("value") for i in data[20:]]
+        # 24 values with hourly prices, 96 with quarter hour prices
+        # (23/25 and 92/100 on DST days).
+        per_hour = max(1, round(len(data) / 24))
+        offpeak1 = [i.get("value") for i in data[0 : 8 * per_hour]]
+        peak = [i.get("value") for i in data[8 * per_hour : 20 * per_hour]]
+        offpeak2 = [i.get("value") for i in data[20 * per_hour :]]
 
         d["Peak"] = mean(peak)
         d["Off-peak 1"] = mean(offpeak1)

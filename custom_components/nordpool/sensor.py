@@ -314,9 +314,12 @@ class NordpoolSensor(SensorEntity):
         self._average = mean(today)
         self._min = min(today)
         self._max = max(today)
-        self._off_peak_1 = mean(today[0:8])
-        self._off_peak_2 = mean(today[20:])
-        self._peak = mean(today[8:20])
+        # 24 values with hourly prices, 96 with quarter hour prices
+        # (23/25 and 92/100 on DST days).
+        per_hour = max(1, round(len(today) / 24))
+        self._off_peak_1 = mean(today[0 : 8 * per_hour])
+        self._off_peak_2 = mean(today[20 * per_hour :])
+        self._peak = mean(today[8 * per_hour : 20 * per_hour])
         self._mean = median(today)
 
     @property
